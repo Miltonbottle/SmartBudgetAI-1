@@ -1,0 +1,178 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(0 0% 98%);
+  --foreground: hsl(222 47% 11%);
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(222 47% 11%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(222 47% 11%);
+  --primary: hsl(234 89% 63%);
+  --primary-foreground: hsl(0 0% 100%);
+  --secondary: hsl(215 20% 65%);
+  --secondary-foreground: hsl(222 47% 11%);
+  --muted: hsl(214 32% 91%);
+  --muted-foreground: hsl(215 16% 47%);
+  --accent: hsl(234 89% 73%);
+  --accent-foreground: hsl(222 47% 11%);
+  --destructive: hsl(0 84% 60%);
+  --destructive-foreground: hsl(0 0% 100%);
+  --success: hsl(142 76% 36%);
+  --success-foreground: hsl(0 0% 100%);
+  --warning: hsl(43 96% 56%);
+  --warning-foreground: hsl(222 47% 11%);
+  --border: hsl(214 32% 91%);
+  --input: hsl(214 32% 91%);
+  --ring: hsl(234 89% 63%);
+  --chart-1: hsl(234 89% 63%);
+  --chart-2: hsl(159 100% 36%);
+  --chart-3: hsl(42 93% 56%);
+  --chart-4: hsl(147 79% 42%);
+  --chart-5: hsl(341 75% 51%);
+  --sidebar: hsl(0 0% 100%);
+  --sidebar-foreground: hsl(222 47% 11%);
+  --sidebar-primary: hsl(234 89% 63%);
+  --sidebar-primary-foreground: hsl(0 0% 100%);
+  --sidebar-accent: hsl(234 89% 73%);
+  --sidebar-accent-foreground: hsl(222 47% 11%);
+  --sidebar-border: hsl(214 32% 91%);
+  --sidebar-ring: hsl(234 89% 63%);
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: Georgia, serif;
+  --font-mono: Menlo, monospace;
+  --radius: 0.75rem;
+  --shadow-2xs: 0px 2px 0px 0px hsl(234 89% 63% / 0.00);
+  --shadow-xs: 0px 2px 0px 0px hsl(234 89% 63% / 0.00);
+  --shadow-sm: 0px 2px 0px 0px hsl(234 89% 63% / 0.00), 0px 1px 2px -1px hsl(234 89% 63% / 0.00);
+  --shadow: 0px 2px 0px 0px hsl(234 89% 63% / 0.00), 0px 1px 2px -1px hsl(234 89% 63% / 0.00);
+  --shadow-md: 0px 2px 0px 0px hsl(234 89% 63% / 0.00), 0px 2px 4px -1px hsl(234 89% 63% / 0.00);
+  --shadow-lg: 0px 2px 0px 0px hsl(234 89% 63% / 0.00), 0px 4px 6px -1px hsl(234 89% 63% / 0.00);
+  --shadow-xl: 0px 2px 0px 0px hsl(234 89% 63% / 0.00), 0px 8px 10px -1px hsl(234 89% 63% / 0.00);
+  --shadow-2xl: 0px 2px 0px 0px hsl(234 89% 63% / 0.00);
+  --tracking-normal: 0em;
+  --spacing: 0.25rem;
+}
+
+.dark {
+  --background: hsl(0 0% 0%);
+  --foreground: hsl(200 7% 91%);
+  --card: hsl(228 10% 10%);
+  --card-foreground: hsl(0 0% 85%);
+  --popover: hsl(0 0% 0%);
+  --popover-foreground: hsl(200 7% 91%);
+  --primary: hsl(234 89% 63%);
+  --primary-foreground: hsl(0 0% 100%);
+  --secondary: hsl(195 15% 95%);
+  --secondary-foreground: hsl(222 47% 11%);
+  --muted: hsl(0 0% 9%);
+  --muted-foreground: hsl(210 3% 46%);
+  --accent: hsl(206 70% 8%);
+  --accent-foreground: hsl(234 89% 63%);
+  --destructive: hsl(0 84% 60%);
+  --destructive-foreground: hsl(0 0% 100%);
+  --success: hsl(142 76% 36%);
+  --success-foreground: hsl(0 0% 100%);
+  --warning: hsl(43 96% 56%);
+  --warning-foreground: hsl(222 47% 11%);
+  --border: hsl(210 5% 15%);
+  --input: hsl(208 28% 18%);
+  --ring: hsl(234 89% 63%);
+  --sidebar: hsl(228 10% 10%);
+  --sidebar-foreground: hsl(0 0% 85%);
+  --sidebar-primary: hsl(234 89% 63%);
+  --sidebar-primary-foreground: hsl(0 0% 100%);
+  --sidebar-accent: hsl(206 70% 8%);
+  --sidebar-accent-foreground: hsl(234 89% 63%);
+  --sidebar-border: hsl(206 16% 26%);
+  --sidebar-ring: hsl(234 89% 63%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+}
+
+/* Custom animations and transitions */
+.sidebar-transition {
+  transition: transform 0.3s ease-in-out;
+}
+
+.card-hover {
+  transition: all 0.2s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+.budget-progress {
+  transition: width 0.5s ease;
+}
+
+/* Category colors */
+.category-food { 
+  background-color: hsl(15 80% 90%); 
+  color: hsl(15 80% 40%); 
+}
+
+.category-transport { 
+  background-color: hsl(200 80% 90%); 
+  color: hsl(200 80% 40%); 
+}
+
+.category-shopping { 
+  background-color: hsl(280 80% 90%); 
+  color: hsl(280 80% 40%); 
+}
+
+.category-entertainment { 
+  background-color: hsl(320 80% 90%); 
+  color: hsl(320 80% 40%); 
+}
+
+.category-rent { 
+  background-color: hsl(45 80% 90%); 
+  color: hsl(45 80% 40%); 
+}
+
+.category-utilities { 
+  background-color: hsl(180 80% 90%); 
+  color: hsl(180 80% 40%); 
+}
+
+.category-healthcare { 
+  background-color: hsl(0 80% 90%); 
+  color: hsl(0 80% 40%); 
+}
+
+.category-education { 
+  background-color: hsl(120 80% 90%); 
+  color: hsl(120 80% 40%); 
+}
+
+.category-other { 
+  background-color: hsl(0 0% 90%); 
+  color: hsl(0 0% 40%); 
+}
+
+/* Loading skeleton */
+.skeleton {
+  background: linear-gradient(90deg, hsl(214 32% 91%) 25%, hsl(0 0% 95%) 50%, hsl(214 32% 91%) 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

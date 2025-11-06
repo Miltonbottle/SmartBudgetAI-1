@@ -1,4 +1,4 @@
-import { QueryClient, QueryFunction, QueryKey } from "@tanstack/react-query";
+import { QueryClient, QueryFunction } from "@tanstack/react-query";
 import api from "./api";
 
 export interface ApiError extends Error {
@@ -15,7 +15,8 @@ function toApiError(err: any): ApiError {
 
 /**
  * Generic API request helper used across the client.
- * It uses the axios instance (withCredentials) so cookies are sent.
+ * Usage: apiRequest("GET", "/api/dashboard/summary")
+ * It will send cookies thanks to the axios instance (withCredentials: true).
  */
 export async function apiRequest<T = any>(method: string, url: string, body?: any): Promise<T> {
   try {
@@ -30,26 +31,43 @@ export async function apiRequest<T = any>(method: string, url: string, body?: an
   }
 }
 
-type UnauthorizedBehavior = "returnNull" | "throw";
+async function throwIfResNotOk(res: Response) {
+  if (!res.ok) {
+    const text = (await res.text()) || res.statusText;
+    throw new Error(`${res.status}: ${text}`);
+  }
+}
 
+export async function apiRequest(
+  method: string,
+  url: string,
+  data?: unknown | undefined,
+): Promise<Response> {
+  const res = await fetch("http://localhost:5000/api/auth/user", {
+    method: "GET",
+    credentials: "include", // <---- REQUIRED for cookies to persist
+  });
+
+  await throwIfResNotOk(res);
+  return res;
+}
+
+type UnauthorizedBehavior = "returnNull" | "throw";
 export const getQueryFn: <T>(options: {
   on401: UnauthorizedBehavior;
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
-  async <T>({ queryKey }: { queryKey: QueryKey }) => {
-    // Build URL from queryKey (preserves previous behavior)
-    const url = (Array.isArray(queryKey) ? queryKey.join("/") : String(queryKey)).replace(/\/{2,}/g, "/");
+  async ({ queryKey }) => {
+    const res = await fetch(queryKey.join("/") as string, {
+      credentials: "include",
+    });
 
-    try {
-      const resp = await api.get(url);
-      return resp.data as T;
-    } catch (err: any) {
-      const status = err?.response?.status;
-      if (status === 401 && unauthorizedBehavior === "returnNull") {
-        return null as unknown as T;
-      }
-      throw toApiError(err);
+    if (unauthorizedBehavior === "returnNull" && res.status === 401) {
+      return null;
     }
+
+    await throwIfResNotOk(res);
+    return await res.json();
   };
 
 export const queryClient = new QueryClient({

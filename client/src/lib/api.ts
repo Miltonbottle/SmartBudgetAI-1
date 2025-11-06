@@ -1,7 +1,6 @@
 import axios from "axios";
 
-// Use VITE_API_URL if available, otherwise derive from current origin
-const baseURL = (import.meta.env.VITE_API_URL as string) || window.location.origin;
+const baseURL = (import.meta.env.VITE_API_URL as string) ?? "http://localhost:5000";
 
 const api = axios.create({
   baseURL,

@@ -1,8 +1,26 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Calculator, TrendingUp, Shield, Smartphone, Brain, Receipt } from "lucide-react";
+import api from "@/lib/api";
+import { useLocation } from "wouter";
 
 export default function Landing() {
+  const [, setLocation] = useLocation();
+  const apiUrl = (import.meta.env.VITE_API_URL as string) || window.location.origin;
+
+  // Attempt a JSON API login (works for local dev). On success navigate SPA-root.
+  // If the API call fails (or production redirect is required), fall back to a full redirect.
+  const handleLogin = async () => {
+    try {
+      await api.get("/api/login");
+      // ensure SPA navigation so cookies/session apply and client loads authenticated state
+      setLocation("/");
+    } catch (err) {
+      // Fall back to full redirect using configured URL
+      window.location.href = `${apiUrl}/api/login`;
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-accent/5">
       <div className="container mx-auto px-4 py-16">
@@ -20,7 +38,7 @@ export default function Landing() {
           <Button
             size="lg"
             className="px-8 py-3 text-lg font-semibold"
-            onClick={() => window.location.href = "/api/login"}
+            onClick={handleLogin}
             data-testid="button-login"
           >
             Get Started - Sign In
@@ -113,7 +131,7 @@ export default function Landing() {
               variant="secondary"
               size="lg"
               className="px-8 py-3 text-lg font-semibold"
-              onClick={() => window.location.href = "/api/login"}
+              onClick={handleLogin}
               data-testid="button-cta-login"
             >
               Start Your Financial Journey

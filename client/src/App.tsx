@@ -35,12 +35,15 @@ function Router() {
         <Route path="/" component={Landing} />
       ) : (
         <>
-          <Route path="/" component={Dashboard} />
+          {/* Place more specific routes before the root ("/") route so they are
+              matched first. This prevents "/" from shadowing routes like
+              "/transactions" when the router performs first-match semantics. */}
           <Route path="/transactions" component={Transactions} />
           <Route path="/accounts" component={Accounts} />
           <Route path="/budgets" component={Budgets} />
           <Route path="/insights" component={Insights} />
           <Route path="/receipt-scanner" component={ReceiptScanner} />
+          <Route path="/" component={Dashboard} />
         </>
       )}
       <Route component={NotFound} />

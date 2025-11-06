@@ -17,7 +17,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Auth routes
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    // Debug log session and user to help diagnose auth issues in local dev
     try {
+      console.log('/api/auth/user called. session:', (req as any).session);
+    } catch (e) {
+      console.error('Error logging session in /api/auth/user:', e);
+    }
+
+    try {
+      console.log('/api/auth/user called. req.user:', (req as any).user);
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
       if (!user) {

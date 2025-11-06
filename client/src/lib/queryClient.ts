@@ -1,44 +1,55 @@
-import { QueryClient, QueryFunction } from "@tanstack/react-query";
+import { QueryClient, QueryFunction, QueryKey } from "@tanstack/react-query";
+import api from "./api";
 
-async function throwIfResNotOk(res: Response) {
-  if (!res.ok) {
-    const text = (await res.text()) || res.statusText;
-    throw new Error(`${res.status}: ${text}`);
+export interface ApiError extends Error {
+  status?: number;
+  data?: any;
+}
+
+function toApiError(err: any): ApiError {
+  const e = new Error(err?.message || "API error") as ApiError;
+  e.status = err?.response?.status;
+  e.data = err?.response?.data;
+  return e;
+}
+
+/**
+ * Generic API request helper used across the client.
+ * It uses the axios instance (withCredentials) so cookies are sent.
+ */
+export async function apiRequest<T = any>(method: string, url: string, body?: any): Promise<T> {
+  try {
+    const resp = await api.request<T>({
+      method,
+      url,
+      data: body,
+    });
+    return resp.data;
+  } catch (err) {
+    throw toApiError(err);
   }
 }
 
-export async function apiRequest(
-  method: string,
-  url: string,
-  data?: unknown | undefined,
-): Promise<Response> {
-  const res = await fetch(url, {
-    method,
-    headers: data ? { "Content-Type": "application/json" } : {},
-    body: data ? JSON.stringify(data) : undefined,
-    credentials: "include",
-  });
-
-  await throwIfResNotOk(res);
-  return res;
-}
-
 type UnauthorizedBehavior = "returnNull" | "throw";
+
 export const getQueryFn: <T>(options: {
   on401: UnauthorizedBehavior;
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
-  async ({ queryKey }) => {
-    const res = await fetch(queryKey.join("/") as string, {
-      credentials: "include",
-    });
+  async <T>({ queryKey }: { queryKey: QueryKey }) => {
+    // Build URL from queryKey (preserves previous behavior)
+    const url = (Array.isArray(queryKey) ? queryKey.join("/") : String(queryKey)).replace(/\/{2,}/g, "/");
 
-    if (unauthorizedBehavior === "returnNull" && res.status === 401) {
-      return null;
+    try {
+      const resp = await api.get(url);
+      return resp.data as T;
+    } catch (err: any) {
+      const status = err?.response?.status;
+      if (status === 401 && unauthorizedBehavior === "returnNull") {
+        return null as unknown as T;
+      }
+      throw toApiError(err);
     }
-
-    await throwIfResNotOk(res);
-    return await res.json();
   };
 
 export const queryClient = new QueryClient({
